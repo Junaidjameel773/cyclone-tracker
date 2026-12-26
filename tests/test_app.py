@@ -1,9 +1,89 @@
+"""API tests. The storms are SYNTHETIC: made-up IDs, names, positions and winds."""
+
+import pytest
 from fastapi.testclient import TestClient
 
-from cyclone_tracker.app import app
+from cyclone_tracker import app as app_module
+from cyclone_tracker.app import app, load_storms
+
+SYNTHETIC_CSV = """\
+SID,SEASON,BASIN,SUBBASIN,NAME,ISO_TIME,LAT,LON,TRACK_TYPE,USA_WIND
+ ,Year, , , , ,degrees_north,degrees_east, ,kts
+SYNTH-A,2000,NI,BB,ALPHA,2000-05-01 00:00:00,10.0,85.0,main,35
+SYNTH-A,2000,NI,BB,ALPHA,2000-05-01 03:00:00,10.5,85.5,main,70
+SYNTH-B,2005,NI,AS,ALPHABET,2005-05-01 00:00:00,15.0,65.0,main,40
+SYNTH-C,2010,NI,AS,GAMMA,2010-05-01 00:00:00,15.0,65.0,main,
+"""
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    source = tmp_path / "synthetic.csv"
+    source.write_text(SYNTHETIC_CSV)
+    monkeypatch.setenv("IBTRACS_URL", source.as_uri())
+    monkeypatch.setenv("CACHE_DIR", str(tmp_path / "cache"))
+    load_storms.cache_clear()
+    yield TestClient(app)
+    load_storms.cache_clear()
 
 
 def test_health():
     response = TestClient(app).get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_storm_summary_fields(client):
+    assert client.get("/api/storms").json()[0] == {
+        "sid": "SYNTH-A",
+        "name": "ALPHA",
+        "season": 2000,
+        "subbasin": "BB",
+        "start": "2000-05-01T00:00:00Z",
+        "end": "2000-05-01T03:00:00Z",
+        "peak_wind": 70,
+        "peak_category": "Category 1",
+    }
+
+
+@pytest.mark.parametrize(
+    ("params", "expected"),
+    [
+        ({}, ["SYNTH-A", "SYNTH-B", "SYNTH-C"]),
+        ({"min_year": 2005}, ["SYNTH-B", "SYNTH-C"]),
+        ({"max_year": 2005}, ["SYNTH-A", "SYNTH-B"]),
+        ({"name": "alpha"}, ["SYNTH-A", "SYNTH-B"]),
+        ({"min_wind": 40}, ["SYNTH-A", "SYNTH-B"]),
+        ({"min_wind": 0}, ["SYNTH-A", "SYNTH-B"]),
+        ({"name": "alpha", "min_year": 2001, "max_year": 2009, "min_wind": 34}, ["SYNTH-B"]),
+        ({"name": "gamma", "max_year": 2005}, []),
+    ],
+)
+def test_filters(client, params, expected):
+    response = client.get("/api/storms", params=params)
+    assert response.status_code == 200
+    assert [storm["sid"] for storm in response.json()] == expected
+
+
+@pytest.mark.parametrize("params", [{"min_year": "soon"}, {"max_year": ""}, {"min_wind": -1}])
+def test_invalid_filters_return_422(client, params):
+    assert client.get("/api/storms", params=params).status_code == 422
+
+
+def test_data_is_loaded_once(client, monkeypatch):
+    calls = []
+    fetch = app_module.fetch_ibtracs
+    monkeypatch.setattr(app_module, "fetch_ibtracs", lambda: calls.append(1) or fetch())
+    client.get("/api/storms")
+    client.get("/api/storms")
+    assert len(calls) == 1
+
+
+def test_failed_download_returns_503_then_recovers(client, tmp_path, monkeypatch):
+    good_url = (tmp_path / "synthetic.csv").as_uri()
+    monkeypatch.setenv("IBTRACS_URL", (tmp_path / "missing.csv").as_uri())
+    response = client.get("/api/storms")
+    assert response.status_code == 503
+    assert "IBTrACS data is unavailable" in response.json()["detail"]
+    monkeypatch.setenv("IBTRACS_URL", good_url)
+    assert client.get("/api/storms").status_code == 200
