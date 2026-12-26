@@ -5,13 +5,38 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+# Lowest 1-minute sustained wind in knots for each category, strongest first.
+# Hurricane categories: Saffir-Simpson Hurricane Wind Scale, https://www.nhc.noaa.gov/aboutsshws.php
+# Depression/storm split at 34 kt: NHC glossary, https://www.nhc.noaa.gov/aboutgloss.shtml
+CATEGORIES = [
+    (137, "Category 5"),
+    (113, "Category 4"),
+    (96, "Category 3"),
+    (83, "Category 2"),
+    (64, "Category 1"),
+    (34, "Tropical storm"),
+    (0, "Tropical depression"),
+]
+
+
+def category(wind: int | None) -> str:
+    """Name the intensity category of a 1-minute sustained wind in knots."""
+    if wind is None:
+        return "unknown"
+    return next(name for minimum, name in CATEGORIES if wind >= minimum)
+
 
 @dataclass
 class Point:
     time: datetime
     lat: float
     lon: float
-    wind: int | None  # knots, from USA_WIND
+    # Knots, 1-minute sustained. Always USA_WIND: other agencies average over 3 or 10 minutes.
+    wind: int | None
+
+    @property
+    def category(self) -> str:
+        return category(self.wind)
 
 
 @dataclass
@@ -21,6 +46,14 @@ class Storm:
     name: str
     subbasin: str | None  # at the first point inside the North Indian basin
     points: list[Point] = field(default_factory=list)
+
+    @property
+    def peak_wind(self) -> int | None:
+        return max((p.wind for p in self.points if p.wind is not None), default=None)
+
+    @property
+    def peak_category(self) -> str:
+        return category(self.peak_wind)
 
 
 def parse_storms(path: Path) -> list[Storm]:

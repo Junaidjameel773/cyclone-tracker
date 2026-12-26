@@ -103,6 +103,27 @@ uv run pytest                # run tests
 
 See the [milestones](https://github.com/Junaidjameel773/cyclone-tracker/milestones) for the issues in each.
 
+## Wind and intensity
+
+All winds are the `USA_WIND` column: **1-minute** maximum sustained wind in knots from US agencies,
+mainly the Joint Typhoon Warning Center in this basin. It has the widest coverage in the North Indian
+file. Values from agencies that average over 3 or 10 minutes, such as IMD New Delhi, are not
+comparable and are never mixed in, so numbers here can differ from official IMD figures.
+
+Categories use the Saffir-Simpson scale, which is also defined for 1-minute winds:
+
+| Category | Wind (knots) |
+| --- | --- |
+| Tropical depression | below 34 |
+| Tropical storm | 34-63 |
+| Category 1 | 64-82 |
+| Category 2 | 83-95 |
+| Category 3 | 96-112 |
+| Category 4 | 113-136 |
+| Category 5 | 137 or more |
+
+Points without a `USA_WIND` value, including most storms before the satellite era, are "unknown".
+
 ## Data and citation
 
 Storm data comes from IBTrACS version 4r01. Please cite it when using this project's output:
