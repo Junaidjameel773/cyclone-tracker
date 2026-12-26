@@ -35,7 +35,7 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 
 ## Architecture
 
-Target design; the parser, storm API and front end are planned.
+Target design; the storm API, country boundaries and front end are planned.
 
 ```mermaid
 flowchart LR
