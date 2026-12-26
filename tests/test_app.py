@@ -70,6 +70,42 @@ def test_invalid_filters_return_422(client, params):
     assert client.get("/api/storms", params=params).status_code == 422
 
 
+def test_storm_detail_has_summary_and_ordered_points(client):
+    response = client.get("/api/storms/SYNTH-A")
+    assert response.status_code == 200
+    detail = response.json()
+    points = detail.pop("points")
+    assert detail == client.get("/api/storms").json()[0]
+    assert points == [
+        {
+            "time": "2000-05-01T00:00:00Z",
+            "lat": 10.0,
+            "lon": 85.0,
+            "wind": 35,
+            "category": "Tropical storm",
+        },
+        {
+            "time": "2000-05-01T03:00:00Z",
+            "lat": 10.5,
+            "lon": 85.5,
+            "wind": 70,
+            "category": "Category 1",
+        },
+    ]
+
+
+def test_storm_detail_missing_wind_is_null(client):
+    [point] = client.get("/api/storms/SYNTH-C").json()["points"]
+    assert point["wind"] is None
+    assert point["category"] == "unknown"
+
+
+def test_unknown_storm_returns_404(client):
+    response = client.get("/api/storms/NOPE")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "No storm with ID NOPE"}
+
+
 def test_data_is_loaded_once(client, monkeypatch):
     calls = []
     fetch = app_module.fetch_ibtracs
