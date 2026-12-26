@@ -48,6 +48,14 @@ class Storm:
     points: list[Point] = field(default_factory=list)
 
     @property
+    def start(self) -> datetime:
+        return self.points[0].time
+
+    @property
+    def end(self) -> datetime:
+        return self.points[-1].time
+
+    @property
     def peak_wind(self) -> int | None:
         return max((p.wind for p in self.points if p.wind is not None), default=None)
 
