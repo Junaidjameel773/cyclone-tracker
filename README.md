@@ -15,7 +15,7 @@ Cyclone Tracker will let you explore tropical cyclones in the Arabian Sea and Ba
 storms, see tracks colored by wind speed, and open any storm for its intensity timeline. It uses only
 real best-track data from [NOAA IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive).
 
-The project is at an early stage: the data pipeline and storm list API exist, the map does not yet.
+The project is at an early stage: the data pipeline and storm API exist, the map does not yet.
 
 **Companion research:** [cyclone-intensity-nio](https://github.com/Junaidjameel773/cyclone-intensity-nio),
 deep learning for tropical cyclone intensity estimation in the North Indian Ocean.
@@ -27,7 +27,7 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 | Download and cache the IBTrACS North Indian basin CSV | Available |
 | Health endpoint | Available |
 | Storm list API with year, name and intensity filters | Available |
-| Storm track API | Planned |
+| Storm track API | Available |
 | Interactive Leaflet map | Planned |
 | Tracks colored by wind speed | Planned |
 | Map filter controls for year, name and intensity | Planned |
@@ -78,14 +78,18 @@ commands with `uv run --env-file .env ...`.
 | --- | --- | --- | --- |
 | GET | `/health` | Liveness check | Available |
 | GET | `/api/storms` | List and filter storms | Available |
-| GET | `/api/storms/{sid}` | One storm with its track points | Planned |
+| GET | `/api/storms/{sid}` | One storm with its track points | Available |
 
 ```bash
 curl http://127.0.0.1:8000/health
 # {"status":"ok"}
 
 curl "http://127.0.0.1:8000/api/storms?min_year=2020&name=mocha"
+curl http://127.0.0.1:8000/api/storms/2019116N02090    # Fani, 2019
 ```
+
+`/api/storms/{sid}` takes the IBTrACS storm ID (`sid` in the list) and returns 404 if it is unknown.
+Points without wind data have `"wind": null`.
 
 `/api/storms` takes these optional filters, combined with AND:
 

@@ -31,6 +31,20 @@ class StormSummary(BaseModel):
     peak_category: str
 
 
+class TrackPoint(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    time: datetime
+    lat: float
+    lon: float
+    wind: int | None
+    category: str
+
+
+class StormDetail(StormSummary):
+    points: list[TrackPoint]
+
+
 @lru_cache(maxsize=1)
 def load_storms() -> list[Storm]:
     return parse_storms(fetch_ibtracs())
@@ -71,3 +85,12 @@ def list_storms(
         and name.casefold() in s.name.casefold()
         and (min_wind is None or (s.peak_wind is not None and s.peak_wind >= min_wind))
     ]
+
+
+@app.get("/api/storms/{sid}", responses={404: {"description": "Unknown storm ID"}})
+def get_storm(sid: str, storms: Storms) -> StormDetail:
+    """Return one storm with every track point in time order."""
+    for storm in storms:
+        if storm.sid == sid:
+            return StormDetail.model_validate(storm)
+    raise HTTPException(404, f"No storm with ID {sid}")
