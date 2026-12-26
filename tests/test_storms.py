@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from cyclone_tracker.storms import parse_storms
+from cyclone_tracker.storms import category, parse_storms
 
 HEADER = "SID,SEASON,BASIN,SUBBASIN,NAME,ISO_TIME,LAT,LON,TRACK_TYPE,USA_WIND\n"
 UNITS = " ,Year, , , , ,degrees_north,degrees_east, ,kts\n"
@@ -43,6 +43,41 @@ def test_units_row_is_skipped(parse):
 def test_blank_wind_is_none_not_zero(parse):
     [storm] = parse("SYNTH-A,2000,NI,BB,ALPHA,2000-01-01 00:00:00,10.0,85.5,main, ")
     assert storm.points[0].wind is None
+
+
+@pytest.mark.parametrize(
+    ("wind", "expected"),
+    [
+        (None, "unknown"),
+        (0, "Tropical depression"),
+        (33, "Tropical depression"),
+        (34, "Tropical storm"),
+        (63, "Tropical storm"),
+        (64, "Category 1"),
+        (82, "Category 1"),
+        (83, "Category 2"),
+        (95, "Category 2"),
+        (96, "Category 3"),
+        (112, "Category 3"),
+        (113, "Category 4"),
+        (136, "Category 4"),
+        (137, "Category 5"),
+    ],
+)
+def test_category_thresholds(wind, expected):
+    assert category(wind) == expected
+
+
+def test_peak_ignores_missing_wind(parse):
+    known, unknown = parse(
+        "SYNTH-A,2000,NI,BB,ALPHA,2000-01-01 00:00:00,10.0,85.5,main,70",
+        "SYNTH-A,2000,NI,BB,ALPHA,2000-01-01 03:00:00,10.0,85.5,main, ",
+        "SYNTH-A,2000,NI,BB,ALPHA,2000-01-01 06:00:00,10.0,85.5,main,50",
+        "SYNTH-B,2000,NI,BB,BETA,2000-01-01 00:00:00,10.0,85.5,main, ",
+    )
+    assert (known.peak_wind, known.peak_category) == (70, "Category 1")
+    assert known.points[1].category == "unknown"
+    assert (unknown.peak_wind, unknown.peak_category) == (None, "unknown")
 
 
 def test_spur_tracks_are_excluded(parse):
