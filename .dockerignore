@@ -1,0 +1,13 @@
+.git
+.github
+.claude
+.env
+.venv
+venv
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.ruff_cache
+data
+dist
+tests

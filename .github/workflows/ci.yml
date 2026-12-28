@@ -54,3 +54,22 @@ jobs:
           name: map-${{ matrix.python }}
           path: "*.png"
           retention-days: 7
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t cyclone-tracker .
+      - name: Run the image with the real test excerpt and a cache volume
+        run: |
+          docker run -d --name app -p 8000:8000 -v cache:/data \
+            -v "$PWD/tests/fixtures/ibtracs_excerpt.csv:/excerpt.csv:ro" \
+            -e IBTRACS_URL=file:///excerpt.csv cyclone-tracker
+          # Docker opens the port before the app listens, so retry on resets too.
+          curl -sSf --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health
+          curl -sSf http://127.0.0.1:8000/storm.html | grep -q 'id="chart"'
+          curl -sSf http://127.0.0.1:8000/api/storms | jq -e 'length == 3'
+          test "$(docker exec app id -u)" = 1000
+          docker run --rm -v cache:/data cyclone-tracker test -s /data/ibtracs.NI.csv
+      - if: failure()
+        run: docker logs app
