@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from cyclone_tracker.storms import category, parse_storms
+from cyclone_tracker.storms import COLUMNS, category, parse_storms
 
 HEADER = "SID,SEASON,BASIN,SUBBASIN,NAME,ISO_TIME,LAT,LON,TRACK_TYPE,USA_WIND\n"
 UNITS = " ,Year, , , , ,degrees_north,degrees_east, ,kts\n"
@@ -57,6 +57,21 @@ def test_groups_rows_by_sid_in_time_order(parse):
 
 def test_units_row_is_skipped(parse):
     assert parse() == []
+
+
+@pytest.mark.parametrize("column", sorted(COLUMNS))
+def test_missing_column_is_named_in_the_error(tmp_path, column):
+    path = tmp_path / "synthetic.csv"
+    path.write_text(",".join(COLUMNS - {column}) + "\n")
+    with pytest.raises(ValueError, match=f"lacks columns: {column}$"):
+        parse_storms(path)
+
+
+def test_empty_file_is_an_error(tmp_path):
+    path = tmp_path / "empty.csv"
+    path.write_text("")
+    with pytest.raises(ValueError, match="lacks columns"):
+        parse_storms(path)
 
 
 def test_blank_wind_is_none_not_zero(parse):
