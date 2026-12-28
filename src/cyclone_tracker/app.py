@@ -13,11 +13,17 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
 from cyclone_tracker.data import fetch_ibtracs
-from cyclone_tracker.storms import Storm, parse_storms
+from cyclone_tracker.storms import CATEGORIES, Storm, parse_storms
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="Cyclone Tracker")
 load_lock = Lock()
+
+
+class Category(BaseModel):
+    name: str
+    min_wind: int | None
+    max_wind: int | None
 
 
 class StormSummary(BaseModel):
@@ -68,6 +74,17 @@ Storms = Annotated[list[Storm], Depends(get_storms)]
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/categories")
+def list_categories() -> list[Category]:
+    """List every intensity category, weakest first, with its inclusive wind range in knots."""
+    categories = [Category(name="unknown", min_wind=None, max_wind=None)]
+    maximum = None
+    for minimum, name in CATEGORIES:  # strongest first
+        categories.insert(0, Category(name=name, min_wind=minimum, max_wind=maximum))
+        maximum = minimum - 1
+    return categories
 
 
 @app.get("/api/storms")

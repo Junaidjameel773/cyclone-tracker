@@ -15,8 +15,8 @@ Cyclone Tracker will let you explore tropical cyclones in the Arabian Sea and Ba
 storms, see tracks colored by wind speed, and open any storm for its intensity timeline. It uses only
 real best-track data from [NOAA IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive).
 
-The project is at an early stage: the map shows the most recent season; wind colors, filters and
-storm pages are still to come.
+The project is at an early stage: the map shows the most recent season; filters and storm pages
+are still to come.
 
 **Companion research:** [cyclone-intensity-nio](https://github.com/Junaidjameel773/cyclone-intensity-nio),
 deep learning for tropical cyclone intensity estimation in the North Indian Ocean.
@@ -30,7 +30,7 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 | Storm list API with year, name and intensity filters | Available |
 | Storm track API | Available |
 | Interactive Leaflet map of the most recent season | Available |
-| Tracks colored by wind speed | Planned |
+| Tracks colored by wind speed, with a legend | Available |
 | Map filter controls for year, name and intensity | Planned |
 | Filter by landfall country | Planned |
 | Storm detail page with intensity timeline | Planned |
@@ -82,6 +82,7 @@ commands with `uv run --env-file .env ...`.
 | --- | --- | --- | --- |
 | GET | `/` | Map page | Available |
 | GET | `/health` | Liveness check | Available |
+| GET | `/api/categories` | Intensity categories with wind ranges | Available |
 | GET | `/api/storms` | List and filter storms | Available |
 | GET | `/api/storms/{sid}` | One storm with its track points | Available |
 
