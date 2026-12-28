@@ -23,3 +23,21 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run pytest
+      - name: Load the map in Chrome with the real test excerpt
+        env:
+          IBTRACS_URL: file://${{ github.workspace }}/tests/fixtures/ibtracs_excerpt.csv
+          CACHE_DIR: ${{ runner.temp }}/cache
+        run: |
+          uv run uvicorn cyclone_tracker.app:app --port 8000 &
+          curl -sf --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health
+          chrome="google-chrome --headless=new --window-size=1200,800 --virtual-time-budget=20000"
+          $chrome --dump-dom http://127.0.0.1:8000/ > page.html
+          $chrome --screenshot=map.png http://127.0.0.1:8000/
+          grep 'id="status"' page.html
+          grep -qF '2023 season: 1 storm<' page.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: map-${{ matrix.python }}
+          path: map.png
+          retention-days: 7

@@ -1,5 +1,7 @@
 """API tests. The storms are SYNTHETIC: made-up IDs, names, positions and winds."""
 
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -92,6 +94,29 @@ def test_storm_detail_has_summary_and_ordered_points(client):
             "category": "Category 1",
         },
     ]
+
+
+def test_list_with_points_matches_storm_details(client):
+    params = {"include_points": True, "name": "alpha"}
+    assert client.get("/api/storms", params=params).json() == [
+        client.get(f"/api/storms/{sid}").json() for sid in ("SYNTH-A", "SYNTH-B")
+    ]
+
+
+def test_map_page_and_assets_are_served(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    assert page.headers["content-type"].startswith("text/html")
+    assert client.get("/app.js").status_code == 200
+    assert client.get("/style.css").status_code == 200
+
+
+def test_external_assets_are_pinned_with_integrity(client):
+    tags = re.findall(r"<(?:script|link)[^>]*https://[^>]*>", client.get("/").text)
+    assert len(tags) == 2
+    for tag in tags:
+        assert re.search(r"@\d+\.\d+\.\d+/", tag)
+        assert 'integrity="sha256-' in tag
 
 
 def test_storm_detail_missing_wind_is_null(client):

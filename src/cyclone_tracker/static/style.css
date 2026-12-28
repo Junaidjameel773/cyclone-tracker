@@ -1,0 +1,43 @@
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  font: 16px/1.4 system-ui, sans-serif;
+  color: #1a1a1a;
+}
+
+header,
+footer {
+  padding: 0.5rem 1rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: baseline;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+#status {
+  margin: 0;
+}
+
+#status.error {
+  font-weight: bold;
+  color: #a40000;
+}
+
+#map {
+  flex: 1;
+  min-height: 16rem;
+}
+
+footer {
+  font-size: 0.8rem;
+}
