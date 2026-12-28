@@ -118,7 +118,7 @@ def test_category_ranges_match_the_categories_of_points(client):
 
 
 def test_map_has_a_color_for_every_known_category(client):
-    script = client.get("/app.js").text
+    script = client.get("/common.js").text
     colors = dict(re.findall(r'"([^"]+)": "(#[0-9a-f]{6})"', script))
     assert set(colors) == {name for _, name in CATEGORIES}
     assert len(set(colors.values())) == len(colors)
@@ -139,8 +139,18 @@ def test_map_page_and_assets_are_served(client):
     assert client.get("/style.css").status_code == 200
 
 
-def test_external_assets_are_pinned_with_integrity(client):
-    tags = re.findall(r"<(?:script|link)[^>]*https://[^>]*>", client.get("/").text)
+def test_storm_page_has_every_element_its_script_uses(client):
+    page = client.get("/storm.html", params={"sid": "SYNTH-A"})
+    assert page.status_code == 200
+    assert "USA_WIND" in page.text and "1-minute" in page.text
+    scripts = client.get("/common.js").text + client.get("/storm.js").text
+    used = set(re.findall(r'getElementById\("([\w-]+)"\)', scripts))
+    assert used and used <= set(re.findall(r'id="([\w-]+)"', page.text))
+
+
+@pytest.mark.parametrize("path", ["/", "/storm.html"])
+def test_external_assets_are_pinned_with_integrity(client, path):
+    tags = re.findall(r"<(?:script|link)[^>]*https://[^>]*>", client.get(path).text)
     assert len(tags) == 2
     for tag in tags:
         assert re.search(r"@\d+\.\d+\.\d+/", tag)

@@ -31,7 +31,7 @@ jobs:
           uv run uvicorn cyclone_tracker.app:app --port 8000 &
           curl -sf --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health
           chrome="google-chrome --headless=new --window-size=1200,800 --virtual-time-budget=20000"
-          expect() {  # query string, expected status line
+          expect() {  # page or query string, expected status line
             dir=$(mktemp -d)
             $chrome --user-data-dir="$dir" --dump-dom "http://127.0.0.1:8000/$1" > "$dir/page.html"
             echo "$1 $(grep 'id="status"' "$dir/page.html")"
@@ -43,11 +43,14 @@ jobs:
           expect '?name=fani&min_wind=137' '1 storm' & checks+=($!)
           expect '?name=nosuchstorm' 'No storms match these filters.' & checks+=($!)
           expect '?min_year=1' 'Years must be whole numbers from 1800 to 2100.' & checks+=($!)
+          expect 'storm.html?sid=2019116N02090' '2019-04-25 18:00 to 2019-05-04 12:00 UTC. Peak wind: 150 kt (Category 5)' & checks+=($!)
+          expect 'storm.html?sid=NOPE' 'Could not show this storm: No storm with ID NOPE' & checks+=($!)
           $chrome --screenshot=map.png 'http://127.0.0.1:8000/?min_year=2018&max_year=2023'
+          $chrome --window-size=1200,1300 --screenshot=storm.png 'http://127.0.0.1:8000/storm.html?sid=2019116N02090'
           for check in "${checks[@]}"; do wait "$check"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: map-${{ matrix.python }}
-          path: map.png
+          path: "*.png"
           retention-days: 7

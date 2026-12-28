@@ -15,8 +15,8 @@ Cyclone Tracker will let you explore tropical cyclones in the Arabian Sea and Ba
 storms, see tracks colored by wind speed, and open any storm for its intensity timeline. It uses only
 real best-track data from [NOAA IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive).
 
-The project is at an early stage: the map and its filters work; landfall countries and storm
-pages are still to come.
+The project is at an early stage: the map, its filters and the storm pages work; landfall countries
+are still to come.
 
 **Companion research:** [cyclone-intensity-nio](https://github.com/Junaidjameel773/cyclone-intensity-nio),
 deep learning for tropical cyclone intensity estimation in the North Indian Ocean.
@@ -33,11 +33,11 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 | Tracks colored by wind speed, with a legend | Available |
 | Map filter controls for year, name and intensity, shareable by URL | Available |
 | Filter by landfall country | Planned |
-| Storm detail page with intensity timeline | Planned |
+| Storm detail page with intensity timeline, linked from the map | Available |
 
 ## Architecture
 
-Target design; country boundaries and the storm detail page are planned.
+Target design; country boundaries are planned.
 
 ```mermaid
 flowchart LR
@@ -81,6 +81,7 @@ commands with `uv run --env-file .env ...`.
 | Method | Path | Description | Status |
 | --- | --- | --- | --- |
 | GET | `/` | Map page | Available |
+| GET | `/storm.html?sid={sid}` | Storm page with track map and wind chart | Available |
 | GET | `/health` | Liveness check | Available |
 | GET | `/api/categories` | Intensity categories with wind ranges | Available |
 | GET | `/api/storms` | List and filter storms | Available |
