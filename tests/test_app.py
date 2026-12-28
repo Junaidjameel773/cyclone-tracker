@@ -124,6 +124,13 @@ def test_map_has_a_color_for_every_known_category(client):
     assert len(set(colors.values())) == len(colors)
 
 
+def test_filter_controls_match_api_parameters(client):
+    controls = set(re.findall(r'<(?:input|select)[^>]* name="(\w+)"', client.get("/").text))
+    operation = client.get("/openapi.json").json()["paths"]["/api/storms"]["get"]
+    parameters = {parameter["name"] for parameter in operation["parameters"]}
+    assert controls == parameters - {"include_points"}
+
+
 def test_map_page_and_assets_are_served(client):
     page = client.get("/")
     assert page.status_code == 200
