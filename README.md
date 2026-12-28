@@ -15,7 +15,8 @@ Cyclone Tracker will let you explore tropical cyclones in the Arabian Sea and Ba
 storms, see tracks colored by wind speed, and open any storm for its intensity timeline. It uses only
 real best-track data from [NOAA IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive).
 
-The project is at an early stage: the data pipeline and storm API exist, the map does not yet.
+The project is at an early stage: the map shows the most recent season; wind colors, filters and
+storm pages are still to come.
 
 **Companion research:** [cyclone-intensity-nio](https://github.com/Junaidjameel773/cyclone-intensity-nio),
 deep learning for tropical cyclone intensity estimation in the North Indian Ocean.
@@ -28,7 +29,7 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 | Health endpoint | Available |
 | Storm list API with year, name and intensity filters | Available |
 | Storm track API | Available |
-| Interactive Leaflet map | Planned |
+| Interactive Leaflet map of the most recent season | Available |
 | Tracks colored by wind speed | Planned |
 | Map filter controls for year, name and intensity | Planned |
 | Filter by landfall country | Planned |
@@ -36,7 +37,7 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 
 ## Architecture
 
-Target design; country boundaries and front end are planned.
+Target design; country boundaries and the storm detail page are planned.
 
 ```mermaid
 flowchart LR
@@ -61,6 +62,9 @@ uv run python -m cyclone_tracker.data              # download the IBTrACS CSV in
 uv run uvicorn cyclone_tracker.app:app --reload    # serve http://127.0.0.1:8000
 ```
 
+Open <http://127.0.0.1:8000> for the map. The page loads Leaflet from unpkg and tiles from
+OpenStreetMap, so it needs an internet connection.
+
 ## Configuration
 
 Settings are optional environment variables. To use a file, copy `.env.example` to `.env` and run
@@ -76,6 +80,7 @@ commands with `uv run --env-file .env ...`.
 
 | Method | Path | Description | Status |
 | --- | --- | --- | --- |
+| GET | `/` | Map page | Available |
 | GET | `/health` | Liveness check | Available |
 | GET | `/api/storms` | List and filter storms | Available |
 | GET | `/api/storms/{sid}` | One storm with its track points | Available |
@@ -98,6 +103,8 @@ Points without wind data have `"wind": null`.
 | `min_year`, `max_year` | a season in this range, inclusive |
 | `name` | this text in the name, ignoring case |
 | `min_wind` | a peak wind of at least this many knots; storms without wind data are left out |
+
+Add `include_points=true` to get the track points of every listed storm in the same response.
 
 The dataset is loaded on the first request and kept until the process restarts. If it cannot be
 downloaded, the API returns 503 and tries again on the next request.

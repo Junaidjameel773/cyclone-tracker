@@ -4,10 +4,12 @@ import logging
 from datetime import datetime
 from functools import lru_cache
 from http.client import HTTPException as HTTPClientError
+from pathlib import Path
 from threading import Lock
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict
 
 from cyclone_tracker.data import fetch_ibtracs
@@ -75,10 +77,12 @@ def list_storms(
     max_year: Annotated[int | None, Query(description="Latest season")] = None,
     name: Annotated[str, Query(description="Part of the name, any case")] = "",
     min_wind: Annotated[int | None, Query(ge=0, description="Lowest peak wind in knots")] = None,
-) -> list[StormSummary]:
+    include_points: Annotated[bool, Query(description="Add each storm's track points")] = False,
+) -> list[StormDetail] | list[StormSummary]:
     """List storms matching every given filter. Storms without wind never match `min_wind`."""
+    model = StormDetail if include_points else StormSummary
     return [
-        StormSummary.model_validate(s)
+        model.model_validate(s)
         for s in storms
         if (min_year is None or s.season >= min_year)
         and (max_year is None or s.season <= max_year)
@@ -94,3 +98,7 @@ def get_storm(sid: str, storms: Storms) -> StormDetail:
         if storm.sid == sid:
             return StormDetail.model_validate(storm)
     raise HTTPException(404, f"No storm with ID {sid}")
+
+
+# Mounted last so it does not shadow the routes above.
+app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True))
