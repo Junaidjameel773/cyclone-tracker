@@ -32,17 +32,19 @@ jobs:
           curl -sf --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health
           chrome="google-chrome --headless=new --window-size=1200,800 --virtual-time-budget=20000"
           expect() {  # query string, expected status line
-            $chrome --dump-dom "http://127.0.0.1:8000/$1" > page.html
-            grep 'id="status"' page.html
-            grep -qF ">$2</p>" page.html
+            dir=$(mktemp -d)
+            $chrome --user-data-dir="$dir" --dump-dom "http://127.0.0.1:8000/$1" > "$dir/page.html"
+            echo "$1 $(grep 'id="status"' "$dir/page.html")"
+            grep -qF ">$2</p>" "$dir/page.html"
           }
-          expect '' '1 storm'
-          expect '?min_year=&max_year=&name=&min_wind=' '3 storms'
-          expect '?min_year=2018&max_year=2019' '2 storms'
-          expect '?name=fani&min_wind=137' '1 storm'
-          expect '?name=nosuchstorm' 'No storms match these filters.'
-          expect '?min_year=1' 'Years must be whole numbers from 1800 to 2100.'
+          expect '' '1 storm' & checks=($!)
+          expect '?min_year=&max_year=&name=&min_wind=' '3 storms' & checks+=($!)
+          expect '?min_year=2018&max_year=2019' '2 storms' & checks+=($!)
+          expect '?name=fani&min_wind=137' '1 storm' & checks+=($!)
+          expect '?name=nosuchstorm' 'No storms match these filters.' & checks+=($!)
+          expect '?min_year=1' 'Years must be whole numbers from 1800 to 2100.' & checks+=($!)
           $chrome --screenshot=map.png 'http://127.0.0.1:8000/?min_year=2018&max_year=2023'
+          for check in "${checks[@]}"; do wait "$check"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

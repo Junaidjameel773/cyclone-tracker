@@ -157,7 +157,7 @@ async function main() {
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("change", update);
   document
-    .getElementById("reset")
+    .getElementById("default-view") // an id of "reset" would hide form.reset()
     .addEventListener("click", () => showDefaultView().catch(showError));
 
   if (!location.search) return showDefaultView();
