@@ -178,6 +178,11 @@ def test_data_is_loaded_once(client, monkeypatch):
     assert len(calls) == 1
 
 
+def test_changed_file_format_returns_503(client, tmp_path):
+    (tmp_path / "synthetic.csv").write_text(SYNTHETIC_CSV.replace("USA_WIND", "RENAMED"))
+    assert client.get("/api/storms").status_code == 503
+
+
 def test_failed_download_returns_503_then_recovers(client, tmp_path, monkeypatch):
     good_url = (tmp_path / "synthetic.csv").as_uri()
     monkeypatch.setenv("IBTRACS_URL", (tmp_path / "missing.csv").as_uri())
