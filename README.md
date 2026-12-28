@@ -33,6 +33,7 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 | Tracks colored by wind speed, with a legend | Available |
 | Map filter controls for year, name and intensity, shareable by URL | Available |
 | Weekly check that the live IBTrACS file still downloads and parses | Available |
+| Container image, built from the Dockerfile | Available |
 | Filter by landfall country | Planned |
 | Storm detail page with intensity timeline, linked from the map | Available |
 
@@ -66,6 +67,19 @@ uv run uvicorn cyclone_tracker.app:app --reload    # serve http://127.0.0.1:8000
 Open <http://127.0.0.1:8000> for the map. The page loads Leaflet from unpkg and tiles from
 OpenStreetMap, so it needs an internet connection.
 
+### Container
+
+With Docker instead of Python and uv:
+
+```bash
+docker build -t cyclone-tracker .
+docker run --rm -p 8000:8000 -v cyclone-data:/data cyclone-tracker
+```
+
+The app runs as a non-root user (UID 1000) and downloads the IBTrACS CSV on the first request. The
+`cyclone-data` volume keeps that file between runs. To use a host directory instead, mount one that
+UID 1000 can write to. Pass settings from the next section with `-e`.
+
 ## Configuration
 
 Settings are optional environment variables. To use a file, copy `.env.example` to `.env` and run
@@ -74,7 +88,7 @@ commands with `uv run --env-file .env ...`.
 | Variable | Default | Description |
 | --- | --- | --- |
 | `IBTRACS_URL` | NOAA NCEI v04r01 North Indian CSV | Source CSV |
-| `CACHE_DIR` | `data` | Directory for the cached CSV |
+| `CACHE_DIR` | `data` (`/data` in the container) | Directory for the cached CSV |
 | `CACHE_MAX_AGE_DAYS` | `7` | Age after which the CSV is downloaded again |
 
 ## API
