@@ -15,6 +15,15 @@
   <body>
     <header>
       <h1>Cyclone Tracker</h1>
+      <form id="filters" aria-label="Filter storms" autocomplete="off">
+        <label>From year <input type="number" name="min_year" min="1800" max="2100"></label>
+        <label>To year <input type="number" name="max_year" min="1800" max="2100"></label>
+        <label>Name <input type="search" name="name" size="12"></label>
+        <label>Peak intensity
+          <select name="min_wind"><option value="">Any</option></select>
+        </label>
+        <button type="button" id="reset">Reset</button>
+      </form>
       <p id="status" role="status">Loading storms…</p>
     </header>
     <main id="map" aria-label="Map of cyclone tracks"></main>
