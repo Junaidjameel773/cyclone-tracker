@@ -1,6 +1,11 @@
-"""Parser tests. Every row here is SYNTHETIC: made-up IDs, names, positions and winds."""
+"""Parser tests.
+
+Rows written in this file are SYNTHETIC: made-up IDs, names, positions and winds. Only
+`fixtures/ibtracs_excerpt.csv` is real data, see `fixtures/README.md`.
+"""
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
@@ -18,6 +23,20 @@ def parse(tmp_path):
         return parse_storms(path)
 
     return parse
+
+
+def test_real_excerpt():
+    storms = parse_storms(Path(__file__).parent / "fixtures" / "ibtracs_excerpt.csv")
+    assert [(s.sid, s.name, s.subbasin, len(s.points), s.peak_wind) for s in storms] == [
+        ("2018161N22092", "UNNAMED", "BB", 5, None),
+        ("2019116N02090", "FANI", "BB", 71, 150),
+        ("2023292N11063", "TEJ", "AS", 43, 105),
+    ]
+    fani = storms[1]
+    assert (fani.start, fani.end) == (
+        datetime(2019, 4, 25, 18, tzinfo=UTC),
+        datetime(2019, 5, 4, 12, tzinfo=UTC),
+    )
 
 
 def test_groups_rows_by_sid_in_time_order(parse):
