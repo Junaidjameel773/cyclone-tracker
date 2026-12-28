@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Storm - Cyclone Tracker</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="style.css">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script defer src="common.js"></script>
+    <script defer src="storm.js"></script>
+  </head>
+  <body class="storm">
+    <header>
+      <a href="./">All storms</a>
+      <h1 id="title">Storm</h1>
+      <p id="status" role="status">Loading storm…</p>
+    </header>
+    <main id="details" hidden>
+      <div id="map" role="region" aria-label="Map of the storm track"></div>
+      <div id="legend"></div>
+      <h2>Wind over time</h2>
+      <figure>
+        <div id="chart"></div>
+        <figcaption>
+          1-minute maximum sustained wind in knots, from the IBTrACS <code>USA_WIND</code> column
+          (US agencies, mainly the Joint Typhoon Warning Center). Gaps mean no wind value is recorded.
+        </figcaption>
+      </figure>
+      <details>
+        <summary>Track points as a table</summary>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Time (UTC)</th>
+              <th scope="col">Wind (kt)</th>
+              <th scope="col">Category</th>
+              <th scope="col">Latitude</th>
+              <th scope="col">Longitude</th>
+            </tr>
+          </thead>
+          <tbody id="points"></tbody>
+        </table>
+      </details>
+    </main>
+    <footer>
+      Storm data: <a href="https://www.ncei.noaa.gov/products/international-best-track-archive">NOAA
+      IBTrACS</a> v04r01, <a href="https://doi.org/10.25921/82ty-9e16">doi:10.25921/82ty-9e16</a>.
+      Historical data, not a forecast or warning service.
+    </footer>
+  </body>
+</html>

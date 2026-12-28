@@ -118,7 +118,7 @@ def test_category_ranges_match_the_categories_of_points(client):
 
 
 def test_map_has_a_color_for_every_known_category(client):
-    script = client.get("/app.js").text
+    script = client.get("/common.js").text
     colors = dict(re.findall(r'"([^"]+)": "(#[0-9a-f]{6})"', script))
     assert set(colors) == {name for _, name in CATEGORIES}
     assert len(set(colors.values())) == len(colors)

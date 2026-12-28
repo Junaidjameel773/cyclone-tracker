@@ -92,3 +92,92 @@ h1 {
 footer {
   font-size: 0.8rem;
 }
+
+/* The storm page scrolls; only the map page fills the window. */
+.storm {
+  display: block;
+  height: auto;
+}
+
+.storm main {
+  max-width: 60rem;
+  padding: 0 1rem;
+}
+
+.storm #map {
+  height: 22rem;
+}
+
+.storm main .legend {
+  padding: 0.5rem 0;
+  box-shadow: none;
+}
+
+.storm main .legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  font-size: 0.8rem;
+}
+
+.storm main > h2 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+figure {
+  margin: 0 0 1rem;
+}
+
+figcaption {
+  font-size: 0.85rem;
+  color: #444;
+}
+
+#chart svg {
+  display: block;
+}
+
+#chart text {
+  font-size: 12px;
+  fill: #444;
+}
+
+#chart .grid {
+  stroke: #ddd;
+}
+
+#chart .wind {
+  fill: none;
+  stroke: #1f5fa8;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+#chart .dot {
+  fill: #1f5fa8;
+}
+
+#chart .band {
+  fill: transparent;
+}
+
+#chart .band:hover {
+  fill: rgb(0 0 0 / 8%);
+}
+
+.storm details {
+  overflow-x: auto;
+}
+
+.storm table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.storm th,
+.storm td {
+  padding: 0.2rem 0.75rem 0.2rem 0;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
