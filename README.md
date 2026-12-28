@@ -32,6 +32,7 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 | Interactive Leaflet map, opening on the most recent season | Available |
 | Tracks colored by wind speed, with a legend | Available |
 | Map filter controls for year, name and intensity, shareable by URL | Available |
+| Weekly check that the live IBTrACS file still downloads and parses | Available |
 | Filter by landfall country | Planned |
 | Storm detail page with intensity timeline, linked from the map | Available |
 
@@ -121,6 +122,10 @@ uv run ruff check            # lint
 uv run ruff format --check   # check formatting
 uv run pytest                # run tests
 ```
+
+CI uses a small real excerpt and never contacts NOAA. A separate
+[Live data](https://github.com/Junaidjameel773/cyclone-tracker/actions/workflows/live-data.yml)
+workflow checks the current IBTrACS file every week, or on demand from that page.
 
 ## Roadmap
 

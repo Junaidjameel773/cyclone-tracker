@@ -18,6 +18,9 @@ CATEGORIES = [
     (0, "Tropical depression"),
 ]
 
+# Every column parse_storms reads.
+COLUMNS = set("SID SEASON BASIN SUBBASIN NAME ISO_TIME LAT LON TRACK_TYPE USA_WIND".split())
+
 
 def category(wind: int | None) -> str:
     """Name the intensity category of a 1-minute sustained wind in knots."""
@@ -70,10 +73,14 @@ def parse_storms(path: Path) -> list[Storm]:
     Spur tracks are excluded: they are short branches that split from or merge into a main track,
     not storms in their own right. A SID with only spur rows is dropped. Provisional tracks are
     kept.
+
+    Raises ValueError if a column this parser reads is missing.
     """
     storms: dict[str, Storm] = {}
     with path.open(newline="", encoding="utf-8") as f:
         rows = csv.DictReader(f)
+        if missing := COLUMNS - set(rows.fieldnames or ()):
+            raise ValueError(f"IBTrACS CSV lacks columns: {', '.join(sorted(missing))}")
         next(rows, None)  # units row
         for row in rows:
             if "spur" in row["TRACK_TYPE"].lower():  # values carry suffixes, e.g. "spur-merge"

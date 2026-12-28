@@ -1,0 +1,33 @@
+name: Live data
+
+# Separate from CI, so pull requests never depend on NOAA being available.
+on:
+  schedule:
+    - cron: "17 5 * * 1" # Mondays, 05:17 UTC
+  workflow_dispatch:
+  push: # temporary: registers the workflow so it can be dispatched before merging
+    branches: [live-data-check]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --no-dev
+      - name: Download and parse the live IBTrACS file
+        shell: uv run --no-dev python {0}
+        run: |
+          from cyclone_tracker.data import fetch_ibtracs
+          from cyclone_tracker.storms import parse_storms
+
+          storms = parse_storms(fetch_ibtracs())  # raises if a required column is missing
+          with_wind = sum(storm.peak_wind is not None for storm in storms)
+          print(f"{len(storms)} storms, {with_wind} with wind, latest season {storms[-1].season}")
+          # The file held 1861 storms in December 2026 and only grows.
+          if len(storms) < 1500 or with_wind == 0:
+              raise SystemExit("Fewer storms or winds than expected: has the format changed?")
