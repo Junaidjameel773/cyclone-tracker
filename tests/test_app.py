@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from cyclone_tracker import app as app_module
 from cyclone_tracker.app import app, load_storms
+from cyclone_tracker.storms import CATEGORIES, category
 
 SYNTHETIC_CSV = """\
 SID,SEASON,BASIN,SUBBASIN,NAME,ISO_TIME,LAT,LON,TRACK_TYPE,USA_WIND
@@ -101,6 +102,26 @@ def test_list_with_points_matches_storm_details(client):
     assert client.get("/api/storms", params=params).json() == [
         client.get(f"/api/storms/{sid}").json() for sid in ("SYNTH-A", "SYNTH-B")
     ]
+
+
+def test_category_ranges_match_the_categories_of_points(client):
+    categories = client.get("/api/categories").json()
+    assert categories[0] == {"name": "Tropical depression", "min_wind": 0, "max_wind": 33}
+    assert categories[-2:] == [
+        {"name": "Category 5", "min_wind": 137, "max_wind": None},
+        {"name": "unknown", "min_wind": None, "max_wind": None},
+    ]
+    for item in categories:
+        assert category(item["min_wind"]) == item["name"]
+        if item["max_wind"] is not None:
+            assert category(item["max_wind"]) == item["name"]
+
+
+def test_map_has_a_color_for_every_known_category(client):
+    script = client.get("/app.js").text
+    colors = dict(re.findall(r'"([^"]+)": "(#[0-9a-f]{6})"', script))
+    assert set(colors) == {name for _, name in CATEGORIES}
+    assert len(set(colors.values())) == len(colors)
 
 
 def test_map_page_and_assets_are_served(client):
