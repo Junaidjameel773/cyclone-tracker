@@ -210,7 +210,7 @@ Storm data comes from IBTrACS version 4r01. Please cite it when using this proje
 - Knapp, K. R., M. C. Kruk, D. H. Levinson, H. J. Diamond, and C. J. Neumann, 2010: The International
   Best Track Archive for Climate Stewardship (IBTrACS): Unifying tropical cyclone best track data.
   *Bulletin of the American Meteorological Society*, 91, 363-376.
-  [doi:10.1175/2009BAMS2646.1](https://doi.org/10.1175/2009BAMS2646.1)
+  [doi:10.1175/2009BAMS2755.1](https://doi.org/10.1175/2009BAMS2755.1)
 - Gahtan, J., K. R. Knapp, C. J. Schreck, H. J. Diamond, J. P. Kossin, and M. C. Kruk, 2024:
   International Best Track Archive for Climate Stewardship (IBTrACS) Project, Version 4r01.
   NOAA National Centers for Environmental Information.
