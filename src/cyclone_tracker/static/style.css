@@ -12,6 +12,11 @@ body {
   outline-offset: 2px;
 }
 
+/* Drawn inside, because the scrolling box around the storm table would clip it. */
+summary:focus-visible {
+  outline-offset: -3px;
+}
+
 header,
 footer {
   padding: 0.5rem 1rem;
