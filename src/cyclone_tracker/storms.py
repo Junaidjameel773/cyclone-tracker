@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from cyclone_tracker.landfall import landfall_countries
+
 # Lowest 1-minute sustained wind in knots for each category, strongest first.
 # Hurricane categories: Saffir-Simpson Hurricane Wind Scale, https://www.nhc.noaa.gov/aboutsshws.php
 # Depression/storm split at 34 kt: NHC glossary, https://www.nhc.noaa.gov/aboutgloss.shtml
@@ -49,6 +51,7 @@ class Storm:
     name: str
     subbasin: str | None  # at the first point inside the North Indian basin
     points: list[Point] = field(default_factory=list)
+    landfalls: list[str] = field(default_factory=list)  # countries, by first landfall
 
     @property
     def start(self) -> datetime:
@@ -102,4 +105,5 @@ def parse_storms(path: Path) -> list[Storm]:
             )
     for storm in storms.values():
         storm.points.sort(key=lambda p: p.time)
+        storm.landfalls = landfall_countries((p.lon, p.lat) for p in storm.points)
     return list(storms.values())

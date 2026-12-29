@@ -26,6 +26,8 @@ async function main() {
     if (min_wind !== null) form.min_wind.add(new Option(`${name} or stronger`, min_wind));
   }
 
+  for (const country of await getJson("api/countries")) form.country.add(new Option(country));
+
   let lastRequest = 0;
   async function update() {
     if (!form.reportValidity()) {
@@ -70,7 +72,9 @@ async function main() {
   if (!location.search) return showDefaultView();
   const query = new URLSearchParams(location.search);
   for (const field of form.querySelectorAll("[name]")) field.value = query.get(field.name) ?? "";
-  if (form.min_wind.selectedIndex === -1) form.min_wind.value = ""; // not one of the options
+  for (const select of [form.min_wind, form.country]) {
+    if (select.selectedIndex === -1) select.value = ""; // not one of the options
+  }
   return update();
 }
 

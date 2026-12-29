@@ -15,8 +15,8 @@ Cyclone Tracker will let you explore tropical cyclones in the Arabian Sea and Ba
 storms, see tracks colored by wind speed, and open any storm for its intensity timeline. It uses only
 real best-track data from [NOAA IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive).
 
-The project is at an early stage: the map, its filters and the storm pages work; landfall countries
-are still to come.
+The map, its filters and the storm pages work; an accessibility and documentation pass is still to
+come.
 
 **Companion research:** [cyclone-intensity-nio](https://github.com/Junaidjameel773/cyclone-intensity-nio),
 deep learning for tropical cyclone intensity estimation in the North Indian Ocean.
@@ -27,19 +27,17 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 | --- | --- |
 | Download and cache the IBTrACS North Indian basin CSV | Available |
 | Health endpoint | Available |
-| Storm list API with year, name and intensity filters | Available |
+| Storm list API with year, name, intensity and landfall country filters | Available |
 | Storm track API | Available |
 | Interactive Leaflet map, opening on the most recent season | Available |
 | Tracks colored by wind speed, with a legend | Available |
-| Map filter controls for year, name and intensity, shareable by URL | Available |
+| Map filter controls for year, name, intensity and landfall country, shareable by URL | Available |
 | Weekly check that the live IBTrACS file still downloads and parses | Available |
 | Container image, built from the Dockerfile | Available |
-| Filter by landfall country | Planned |
+| Landfall countries of each storm, derived from country boundaries | Available |
 | Storm detail page with intensity timeline, linked from the map | Available |
 
 ## Architecture
-
-Target design; country boundaries are included but not yet connected to the API.
 
 ```mermaid
 flowchart LR
@@ -99,6 +97,7 @@ commands with `uv run --env-file .env ...`.
 | GET | `/storm.html?sid={sid}` | Storm page with track map and wind chart | Available |
 | GET | `/health` | Liveness check | Available |
 | GET | `/api/categories` | Intensity categories with wind ranges | Available |
+| GET | `/api/countries` | Countries where at least one storm made landfall | Available |
 | GET | `/api/storms` | List and filter storms | Available |
 | GET | `/api/storms/{sid}` | One storm with its track points | Available |
 
@@ -107,11 +106,13 @@ curl http://127.0.0.1:8000/health
 # {"status":"ok"}
 
 curl "http://127.0.0.1:8000/api/storms?min_year=2020&name=mocha"
+curl "http://127.0.0.1:8000/api/storms?country=Oman&min_wind=64"
 curl http://127.0.0.1:8000/api/storms/2019116N02090    # Fani, 2019
 ```
 
 `/api/storms/{sid}` takes the IBTrACS storm ID (`sid` in the list) and returns 404 if it is unknown.
-Points without wind data have `"wind": null`.
+Points without wind data have `"wind": null`. In both responses, `landfalls` lists a storm's
+[landfall countries](#landfall-countries) in order, and is empty if there are none.
 
 `/api/storms` takes these optional filters, combined with AND:
 
@@ -120,6 +121,7 @@ Points without wind data have `"wind": null`.
 | `min_year`, `max_year` | a season in this range, inclusive |
 | `name` | this text in the name, ignoring case |
 | `min_wind` | a peak wind of at least this many knots; storms without wind data are left out |
+| `country` | a landfall in this country, ignoring case; `/api/countries` lists the names |
 
 Add `include_points=true` to get the track points of every listed storm in the same response.
 
@@ -173,7 +175,7 @@ Points without a `USA_WIND` value, including most storms before the satellite er
 ## Landfall countries
 
 IBTrACS gives the distance to land but does not name a country, so `cyclone_tracker/landfall.py`
-derives it. The API and map do not show it yet.
+derives it when the dataset is loaded.
 
 **Method:** straight lines join a storm's track points. Wherever a line passes from sea to land, the
 country entered is recorded, once per storm. A storm can have none, one or several. Forming over land
@@ -187,7 +189,8 @@ into Bangladesh, so only India is listed.
 - Only the center counts. A storm can cause severe damage in a country without a landfall there.
 - Boundaries are rounded to 0.01 degrees (about 1 km). Smaller islands are missing, and wide river
   mouths and bays count as sea, which matters most in the Ganges delta.
-- The whole track counts, including parts outside the North Indian Ocean.
+- The whole track counts, including parts outside the North Indian Ocean. The file includes a few
+  tracks from other oceans, so the list also has countries such as Mexico and Norway.
 
 Boundaries and names follow [Natural Earth](https://www.naturalearthdata.com/) 1:10m Admin 0 countries,
 version 5.1.2, which is in the public domain. It shows who controls an area in practice, and lists
