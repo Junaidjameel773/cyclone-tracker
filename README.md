@@ -11,12 +11,15 @@ Interactive map of North Indian Ocean tropical cyclone tracks from NOAA IBTrACS 
 
 </div>
 
-Cyclone Tracker will let you explore tropical cyclones in the Arabian Sea and Bay of Bengal: filter
-storms, see tracks colored by wind speed, and open any storm for its intensity timeline. It uses only
+Cyclone Tracker lets you explore tropical cyclones in the Arabian Sea and Bay of Bengal: filter storms, see tracks colored by wind speed, and open any storm for its intensity timeline. It uses only
 real best-track data from [NOAA IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive).
 
-The map, its filters and the storm pages work; an accessibility and documentation pass is still to
-come.
+![Map with the tracks of three storms colored by wind speed, below the filter controls](docs/map.png)
+
+![Storm page for Fani, 2019, with its track map and wind chart](docs/storm.png)
+
+Both screenshots show real IBTrACS data, limited to the three storms in the
+[test excerpt](tests/fixtures/README.md).
 
 **Companion research:** [cyclone-intensity-nio](https://github.com/Junaidjameel773/cyclone-intensity-nio),
 deep learning for tropical cyclone intensity estimation in the North Indian Ocean.
@@ -32,6 +35,7 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 | Interactive Leaflet map, opening on the most recent season | Available |
 | Tracks colored by wind speed, with a legend | Available |
 | Map filter controls for year, name, intensity and landfall country, shareable by URL | Available |
+| Keyboard access to filters and storms, and layouts for phones from 375 px wide | Available |
 | Weekly check that the live IBTrACS file still downloads and parses | Available |
 | Container image, built from the Dockerfile | Available |
 | Landfall countries of each storm, derived from country boundaries | Available |
@@ -139,7 +143,8 @@ uv run ruff format --check   # check formatting
 uv run pytest                # run tests
 ```
 
-CI uses a small real excerpt and never contacts NOAA. A separate
+CI uses a small real excerpt and never contacts NOAA. It also opens the pages in Chrome, where
+`scripts/check_pages.py` uses them by keyboard at phone width. A separate
 [Live data](https://github.com/Junaidjameel773/cyclone-tracker/actions/workflows/live-data.yml)
 workflow checks the current IBTrACS file every week, or on demand from that page.
 

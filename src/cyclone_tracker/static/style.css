@@ -1,10 +1,15 @@
 body {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh;
   margin: 0;
   font: 16px/1.4 system-ui, sans-serif;
   color: #1a1a1a;
+}
+
+:focus-visible {
+  outline: 3px solid #1f5fa8;
+  outline-offset: 2px;
 }
 
 header,
@@ -35,6 +40,10 @@ header {
   width: 5rem;
 }
 
+#filters select {
+  max-width: 11rem;
+}
+
 h1 {
   margin: 0;
   font-size: 1.25rem;
@@ -49,16 +58,34 @@ h1 {
   color: #a40000;
 }
 
-#map {
+.overview {
+  display: flex;
   flex: 1;
-  min-height: 16rem;
+  flex-direction: column;
+}
+
+.overview #map {
+  flex: 1;
+  min-height: 20rem;
+}
+
+.overview #legend,
+.overview details {
+  padding: 0 1rem;
+}
+
+.overview details ul {
+  max-height: 40vh;
+  margin: 0.5rem 0 0;
+  overflow-y: auto;
+}
+
+.overview details li {
+  padding: 0.25rem 0;
 }
 
 .legend {
-  padding: 0.5rem 0.75rem;
-  border-radius: 4px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 40%);
+  padding: 0.5rem 0;
 }
 
 .legend h2 {
@@ -67,8 +94,12 @@ h1 {
 }
 
 .legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
   margin: 0;
   padding: 0;
+  font-size: 0.8rem;
   list-style: none;
 }
 
@@ -106,18 +137,6 @@ footer {
 
 .storm #map {
   height: 22rem;
-}
-
-.storm main .legend {
-  padding: 0.5rem 0;
-  box-shadow: none;
-}
-
-.storm main .legend ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
-  font-size: 0.8rem;
 }
 
 .storm main > h2 {

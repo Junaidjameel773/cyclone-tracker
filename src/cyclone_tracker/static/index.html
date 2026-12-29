@@ -30,7 +30,14 @@
       </form>
       <p id="status" role="status">Loading storms…</p>
     </header>
-    <main id="map" aria-label="Map of cyclone tracks"></main>
+    <main class="overview">
+      <div id="map" role="region" aria-label="Map of cyclone tracks"></div>
+      <div id="legend"></div>
+      <details>
+        <summary>Storms as a list</summary>
+        <ul id="storms"></ul>
+      </details>
+    </main>
     <footer>
       Storm data: <a href="https://www.ncei.noaa.gov/products/international-best-track-archive">NOAA
       IBTrACS</a> v04r01, <a href="https://doi.org/10.25921/82ty-9e16">doi:10.25921/82ty-9e16</a>.

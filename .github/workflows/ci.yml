@@ -49,6 +49,9 @@ jobs:
           $chrome --screenshot=map.png 'http://127.0.0.1:8000/?min_year=2018&max_year=2023'
           $chrome --window-size=1200,1300 --screenshot=storm.png 'http://127.0.0.1:8000/storm.html?sid=2019116N02090'
           for check in "${checks[@]}"; do wait "$check"; done
+          chromedriver --port=9515 &
+          curl -sf --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:9515/status
+          uv run python scripts/check_pages.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
