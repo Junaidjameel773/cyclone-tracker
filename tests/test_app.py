@@ -160,13 +160,25 @@ def test_map_page_and_assets_are_served(client):
     assert client.get("/style.css").status_code == 200
 
 
-def test_storm_page_has_every_element_its_script_uses(client):
-    page = client.get("/storm.html", params={"sid": "SYNTH-A"})
+def test_storm_page_names_its_wind_source(client):
+    page = client.get("/storm.html").text
+    assert "USA_WIND" in page and "1-minute" in page
+
+
+@pytest.mark.parametrize(("path", "script"), [("/", "/app.js"), ("/storm.html", "/storm.js")])
+def test_page_has_every_element_its_scripts_use(client, path, script):
+    page = client.get(path)
     assert page.status_code == 200
-    assert "USA_WIND" in page.text and "1-minute" in page.text
-    scripts = client.get("/common.js").text + client.get("/storm.js").text
-    used = set(re.findall(r'getElementById\("([\w-]+)"\)', scripts))
-    assert used and used <= set(re.findall(r'id="([\w-]+)"', page.text))
+    scripts = client.get("/common.js").text + client.get(script).text
+    used = set(re.findall(r'getElementById\("([\w-]+)"\)', scripts)) | {"map"}
+    assert len(used) > 2 and used <= set(re.findall(r'id="([\w-]+)"', page.text))
+
+
+def test_every_filter_control_is_inside_a_label(client):
+    page = client.get("/").text
+    labels = "".join(re.findall(r"<label>\s*\w.*?</label>", page, re.DOTALL))
+    controls = re.findall(r'<(?:input|select)[^>]* name="\w+"', page)
+    assert controls and all(control in labels for control in controls)
 
 
 @pytest.mark.parametrize("path", ["/", "/storm.html"])
