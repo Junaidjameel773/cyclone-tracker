@@ -39,7 +39,7 @@ deep learning for tropical cyclone intensity estimation in the North Indian Ocea
 
 ## Architecture
 
-Target design; country boundaries are planned.
+Target design; country boundaries are included but not yet connected to the API.
 
 ```mermaid
 flowchart LR
@@ -169,6 +169,30 @@ Categories use the Saffir-Simpson scale, which is also defined for 1-minute wind
 | Category 5 | 137 or more |
 
 Points without a `USA_WIND` value, including most storms before the satellite era, are "unknown".
+
+## Landfall countries
+
+IBTrACS gives the distance to land but does not name a country, so `cyclone_tracker/landfall.py`
+derives it. The API and map do not show it yet.
+
+**Method:** straight lines join a storm's track points. Wherever a line passes from sea to land, the
+country entered is recorded, once per storm. A storm can have none, one or several. Forming over land
+is not landfall, and neither is crossing a land border: Fani (2019) came ashore in India and then moved
+into Bangladesh, so only India is listed.
+
+**Limits:**
+
+- Track positions are rounded to 0.1 degrees (about 11 km) and are mostly 3 hours apart. A storm that
+  skirts a coast can gain or lose a landfall.
+- Only the center counts. A storm can cause severe damage in a country without a landfall there.
+- Boundaries are rounded to 0.01 degrees (about 1 km). Smaller islands are missing, and wide river
+  mouths and bays count as sea, which matters most in the Ganges delta.
+- The whole track counts, including parts outside the North Indian Ocean.
+
+Boundaries and names follow [Natural Earth](https://www.naturalearthdata.com/) 1:10m Admin 0 countries,
+version 5.1.2, which is in the public domain. It shows who controls an area in practice, and lists
+Somaliland separately, for example. This project takes no position on disputed boundaries.
+`scripts/build_countries.py` rebuilds the bundled file and links to its source.
 
 ## Data and citation
 
