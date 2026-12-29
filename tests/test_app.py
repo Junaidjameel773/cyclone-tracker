@@ -16,6 +16,11 @@ SYNTH-A,2000,NI,BB,ALPHA,2000-05-01 00:00:00,10.0,85.0,main,35
 SYNTH-A,2000,NI,BB,ALPHA,2000-05-01 03:00:00,10.5,85.5,main,70
 SYNTH-B,2005,NI,AS,ALPHABET,2005-05-01 00:00:00,15.0,65.0,main,40
 SYNTH-C,2010,NI,AS,GAMMA,2010-05-01 00:00:00,15.0,65.0,main,
+SYNTH-D,2015,NI,BB,DELTA,2015-05-01 00:00:00,7.5,83.0,main,
+SYNTH-D,2015,NI,BB,DELTA,2015-05-02 00:00:00,7.5,79.0,main,
+SYNTH-D,2015,NI,BB,DELTA,2015-05-03 00:00:00,17.0,78.0,main,
+SYNTH-E,2016,NI,BB,EPSILON,2016-05-01 00:00:00,15.0,88.0,main,50
+SYNTH-E,2016,NI,BB,EPSILON,2016-05-02 00:00:00,17.0,78.0,main,30
 """
 
 
@@ -46,20 +51,36 @@ def test_storm_summary_fields(client):
         "end": "2000-05-01T03:00:00Z",
         "peak_wind": 70,
         "peak_category": "Category 1",
+        "landfalls": [],
     }
+
+
+def test_landfalls_are_listed_in_track_order(client):
+    assert client.get("/api/storms/SYNTH-D").json()["landfalls"] == ["Sri Lanka", "India"]
+
+
+def test_countries_are_those_with_a_landfall(client):
+    assert client.get("/api/countries").json() == ["India", "Sri Lanka"]
 
 
 @pytest.mark.parametrize(
     ("params", "expected"),
     [
-        ({}, ["SYNTH-A", "SYNTH-B", "SYNTH-C"]),
-        ({"min_year": 2005}, ["SYNTH-B", "SYNTH-C"]),
+        ({}, ["SYNTH-A", "SYNTH-B", "SYNTH-C", "SYNTH-D", "SYNTH-E"]),
+        ({"min_year": 2005}, ["SYNTH-B", "SYNTH-C", "SYNTH-D", "SYNTH-E"]),
         ({"max_year": 2005}, ["SYNTH-A", "SYNTH-B"]),
         ({"name": "alpha"}, ["SYNTH-A", "SYNTH-B"]),
-        ({"min_wind": 40}, ["SYNTH-A", "SYNTH-B"]),
-        ({"min_wind": 0}, ["SYNTH-A", "SYNTH-B"]),
+        ({"min_wind": 40}, ["SYNTH-A", "SYNTH-B", "SYNTH-E"]),
+        ({"min_wind": 0}, ["SYNTH-A", "SYNTH-B", "SYNTH-E"]),
         ({"name": "alpha", "min_year": 2001, "max_year": 2009, "min_wind": 34}, ["SYNTH-B"]),
         ({"name": "gamma", "max_year": 2005}, []),
+        ({"country": ""}, ["SYNTH-A", "SYNTH-B", "SYNTH-C", "SYNTH-D", "SYNTH-E"]),
+        # SYNTH-D made landfall in both countries, so either one finds it.
+        ({"country": "India"}, ["SYNTH-D", "SYNTH-E"]),
+        ({"country": "sri lanka"}, ["SYNTH-D"]),
+        ({"country": "India", "min_wind": 34}, ["SYNTH-E"]),
+        ({"country": "India", "max_year": 2015}, ["SYNTH-D"]),
+        ({"country": "Ind"}, []),
     ],
 )
 def test_filters(client, params, expected):
