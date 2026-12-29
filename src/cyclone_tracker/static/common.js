@@ -30,7 +30,8 @@ async function getJson(url) {
 }
 
 function createMap() {
-  const map = L.map("map", { preferCanvas: true }).setView([15, 77], 5);
+  const zoom = window.innerWidth < 600 ? 3 : 5; // a phone needs zoom 3 to show both seas
+  const map = L.map("map", { preferCanvas: true }).setView([15, 77], zoom);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution:

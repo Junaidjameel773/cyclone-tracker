@@ -4,10 +4,10 @@ const showError = (error) => showStatus(`Could not load storms: ${error.message}
 
 const getStorms = (params = {}) => getJson(`api/storms?${new URLSearchParams(params)}`);
 
-// Leaflet renders popup strings as HTML, so build elements and set their text instead.
-function popup(storm) {
+// Used for map popups and the storm list. Names are set as text, never parsed as HTML.
+function describe(storm, tagName) {
   const wind = storm.peak_wind === null ? "unknown" : `${storm.peak_wind} kt`;
-  const element = document.createElement("div");
+  const element = document.createElement(tagName);
   const link = document.createElement("a");
   link.href = `storm.html?${new URLSearchParams({ sid: storm.sid })}`;
   link.textContent = `${storm.name}, ${storm.season}`;
@@ -19,9 +19,7 @@ async function main() {
   const map = createMap();
   const tracks = L.featureGroup().addTo(map);
   const categories = await getJson("api/categories");
-  const legend = L.control({ position: "bottomleft" });
-  legend.onAdd = () => createLegend(categories);
-  legend.addTo(map);
+  document.getElementById("legend").append(createLegend(categories));
   for (const { name, min_wind } of categories) {
     if (min_wind !== null) form.min_wind.add(new Option(`${name} or stronger`, min_wind));
   }
@@ -44,7 +42,11 @@ async function main() {
       const storms = await getStorms([...filled, ["include_points", "true"]]);
       if (request !== lastRequest) return; // a newer filter change replaced this one
       tracks.clearLayers();
-      storms.forEach((storm) => drawStorm(storm, tracks).bindPopup(() => popup(storm)));
+      storms.forEach((storm) => drawStorm(storm, tracks).bindPopup(() => describe(storm, "div")));
+      // Tracks are drawn on a canvas, which the keyboard cannot reach. The list can be tabbed.
+      document
+        .getElementById("storms")
+        .replaceChildren(...storms.map((storm) => describe(storm, "li")));
       showStatus(
         storms.length === 0
           ? "No storms match these filters."

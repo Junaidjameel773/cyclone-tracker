@@ -28,6 +28,8 @@ jobs:
           IBTRACS_URL: file://${{ github.workspace }}/tests/fixtures/ibtracs_excerpt.csv
           CACHE_DIR: ${{ runner.temp }}/cache
         run: |
+          # A server left running holds the uv cache lock, and setup-uv's cleanup then times out.
+          trap 'kill $(jobs -p) || true; wait || true' EXIT
           uv run uvicorn cyclone_tracker.app:app --port 8000 &
           curl -sf --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/health
           chrome="google-chrome --headless=new --window-size=1200,800 --virtual-time-budget=20000"
@@ -47,8 +49,11 @@ jobs:
           expect 'storm.html?sid=2019116N02090' '2019-04-25 18:00 to 2019-05-04 12:00 UTC. Peak wind: 150 kt (Category 5)' & checks+=($!)
           expect 'storm.html?sid=NOPE' 'Could not show this storm: No storm with ID NOPE' & checks+=($!)
           $chrome --screenshot=map.png 'http://127.0.0.1:8000/?min_year=2018&max_year=2023'
-          $chrome --window-size=1200,1300 --screenshot=storm.png 'http://127.0.0.1:8000/storm.html?sid=2019116N02090'
+          $chrome --window-size=1200,900 --screenshot=storm.png 'http://127.0.0.1:8000/storm.html?sid=2019116N02090'
           for check in "${checks[@]}"; do wait "$check"; done
+          chromedriver --port=9515 &
+          curl -sf --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:9515/status
+          uv run python scripts/check_pages.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
