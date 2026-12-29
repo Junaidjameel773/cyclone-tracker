@@ -11,8 +11,9 @@ Interactive map of North Indian Ocean tropical cyclone tracks from NOAA IBTrACS 
 
 </div>
 
-Cyclone Tracker lets you explore tropical cyclones in the Arabian Sea and Bay of Bengal: filter storms, see tracks colored by wind speed, and open any storm for its intensity timeline. It uses only
-real best-track data from [NOAA IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive).
+Cyclone Tracker lets you explore tropical cyclones in the Arabian Sea and Bay of Bengal: filter storms,
+see tracks colored by wind speed, and open any storm for its intensity timeline. It uses only real
+best-track data from [NOAA IBTrACS](https://www.ncei.noaa.gov/products/international-best-track-archive).
 
 ![Map with the tracks of three storms colored by wind speed, below the filter controls](docs/map.png)
 
