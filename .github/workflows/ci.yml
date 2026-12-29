@@ -41,6 +41,7 @@ jobs:
           expect '?min_year=&max_year=&name=&min_wind=' '3 storms' & checks+=($!)
           expect '?min_year=2018&max_year=2019' '2 storms' & checks+=($!)
           expect '?name=fani&min_wind=137' '1 storm' & checks+=($!)
+          expect '?country=India' '1 storm' & checks+=($!)
           expect '?name=nosuchstorm' 'No storms match these filters.' & checks+=($!)
           expect '?min_year=1' 'Years must be whole numbers from 1800 to 2100.' & checks+=($!)
           expect 'storm.html?sid=2019116N02090' '2019-04-25 18:00 to 2019-05-04 12:00 UTC. Peak wind: 150 kt (Category 5)' & checks+=($!)

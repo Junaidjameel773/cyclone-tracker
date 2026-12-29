@@ -37,6 +37,7 @@ class StormSummary(BaseModel):
     end: datetime
     peak_wind: int | None
     peak_category: str
+    landfalls: list[str]
 
 
 class TrackPoint(BaseModel):
@@ -87,6 +88,12 @@ def list_categories() -> list[Category]:
     return categories
 
 
+@app.get("/api/countries")
+def list_countries(storms: Storms) -> list[str]:
+    """List every country where at least one storm made landfall, in alphabetical order."""
+    return sorted({country for storm in storms for country in storm.landfalls})
+
+
 @app.get("/api/storms")
 def list_storms(
     storms: Storms,
@@ -94,6 +101,7 @@ def list_storms(
     max_year: Annotated[int | None, Query(description="Latest season")] = None,
     name: Annotated[str, Query(description="Part of the name, any case")] = "",
     min_wind: Annotated[int | None, Query(ge=0, description="Lowest peak wind in knots")] = None,
+    country: Annotated[str, Query(description="Landfall country, any case")] = "",
     include_points: Annotated[bool, Query(description="Add each storm's track points")] = False,
 ) -> list[StormDetail] | list[StormSummary]:
     """List storms matching every given filter. Storms without wind never match `min_wind`."""
@@ -105,6 +113,7 @@ def list_storms(
         and (max_year is None or s.season <= max_year)
         and name.casefold() in s.name.casefold()
         and (min_wind is None or (s.peak_wind is not None and s.peak_wind >= min_wind))
+        and (not country or country.casefold() in map(str.casefold, s.landfalls))
     ]
 
 
